@@ -14,7 +14,8 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from openai import OpenAI
+from azure.openai import AzureOpenAI
+from azure.identity import DefaultAzureCredential
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
@@ -32,11 +33,13 @@ from fabric_api import (
 # CONFIGURATION & CONSTANTS
 # ============================================================================
 
-# Load .env file (simple, no fallbacks)
+# Load .env file
 load_dotenv()
 
-MODEL = "gpt-4o-mini"
+MODEL = "gpt-4o-mini"  # Deployment name in Azure OpenAI
 CONFIG_FILE = "config.json"
+AZURE_OPENAI_ENDPOINT = os.getenv("AZURE_OPENAI_ENDPOINT")
+AZURE_OPENAI_API_VERSION = os.getenv("AZURE_OPENAI_API_VERSION", "2024-02-15-preview")
 
 
 # ============================================================================
@@ -268,14 +271,22 @@ def get_tools_schema() -> list[dict]:
 # ============================================================================
 
 class FabricWorkspaceAgent:
-    """OpenAI agent for Fabric workspace access management"""
+    """Azure OpenAI agent for Fabric workspace access management"""
 
     def __init__(self, config: BusinessRulesConfig, token_manager: AzureTokenManager):
-        api_key = os.getenv("OPENAI_API_KEY")
-        if not api_key:
-            raise ValueError("OPENAI_API_KEY environment variable not set. Please check your .env file.")
+        if not AZURE_OPENAI_ENDPOINT:
+            raise ValueError(
+                "AZURE_OPENAI_ENDPOINT not set. Please configure in .env file.\n"
+                "Example: AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com"
+            )
 
-        self.client = OpenAI(api_key=api_key)
+        # Use Azure AD authentication (from 'az login')
+        credential = DefaultAzureCredential()
+        self.client = AzureOpenAI(
+            api_version=AZURE_OPENAI_API_VERSION,
+            azure_endpoint=AZURE_OPENAI_ENDPOINT,
+            azure_ad_token_provider=credential.get_token
+        )
         self.config = config
         self.engine = BusinessRulesEngine(config)
         self.token_manager = token_manager
@@ -416,12 +427,12 @@ def main():
     agent = FabricWorkspaceAgent(config, token_manager)
 
     # Display available workspaces
-    print("Approved Workspaces:")
+    print("📋 Approved Workspaces:")
     for ws in config.approved_workspaces:
         print(f"  - {ws.name} (ID: {ws.id})")
 
-    print("\nAvailable Roles: Viewer, Contributor")
-    print("Forbidden Roles: Admin, Member")
+    print("\n📝 Available Roles: Viewer, Contributor")
+    print("⛔ Forbidden Roles: Admin, Member")
 
     print("\n" + "="*70)
     print("💬 Enter your requests (or type 'exit' to quit)")
@@ -445,15 +456,15 @@ def main():
             agent.run(user_input)
 
         except ValidationError as e:
-            print(f"\n Validation Error: {e.message}")
+            print(f"\n✗ Validation Error: {e.message}")
             if e.details:
                 print(f"  Details: {json.dumps(e.details, indent=2)}")
             print()
         except KeyboardInterrupt:
-            print("\n\n Interrupted. Goodbye!")
+            print("\n\n✓ Interrupted. Goodbye!")
             break
         except Exception as e:
-            print(f"\n Error: {str(e)}")
+            print(f"\n✗ Error: {str(e)}")
             print()
 
 
