@@ -1,0 +1,28 @@
+{
+  "approved_workspaces": [
+    {
+      "id": "fd2a6af8-cdac-4eda-94ce-e4226517b23d",
+      "name": "Development",
+      "owner_email": "consultoria@cristinabrantes.online"
+    },
+    {
+      "id": "f386bbc0-4502-435b-a1d1-298cbbc34444",
+      "name": "Test",
+      "owner_email": "consultoria@cristinabrantes.online"
+    }
+  ],
+  "role_hierarchy": {
+    "Viewer": 1,
+    "Contributor": 2,
+    "Member": 3,
+    "Admin": 4
+  },
+  "forbidden_roles": [
+    "Admin",
+    "Member"
+  ],
+  "allowed_roles": [
+    "Viewer",
+    "Contributor"
+  ]
+}
