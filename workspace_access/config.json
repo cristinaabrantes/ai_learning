@@ -1,12 +1,12 @@
 {
   "approved_workspaces": [
     {
-      "id": "fd2a6af8-cdac-4eda-94ce-e4226517b23d",
+      "id": "fd2a6af8-cdac-4eda-94ce-e4226517b2xx",
       "name": "Development",
       "owner_email": "consultoria@cristinabrantes.online"
     },
     {
-      "id": "f386bbc0-4502-435b-a1d1-298cbbc34444",
+      "id": "f386bbc0-4502-435b-a1d1-298cbbc34xx",
       "name": "Test",
       "owner_email": "consultoria@cristinabrantes.online"
     }
