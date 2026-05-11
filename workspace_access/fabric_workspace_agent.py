@@ -416,12 +416,12 @@ def main():
     agent = FabricWorkspaceAgent(config, token_manager)
 
     # Display available workspaces
-    print("📋 Approved Workspaces:")
+    print("Approved Workspaces:")
     for ws in config.approved_workspaces:
         print(f"  - {ws.name} (ID: {ws.id})")
 
-    print("\n📝 Available Roles: Viewer, Contributor")
-    print("⛔ Forbidden Roles: Admin, Member")
+    print("\nAvailable Roles: Viewer, Contributor")
+    print("Forbidden Roles: Admin, Member")
 
     print("\n" + "="*70)
     print("💬 Enter your requests (or type 'exit' to quit)")
@@ -445,15 +445,15 @@ def main():
             agent.run(user_input)
 
         except ValidationError as e:
-            print(f"\n✗ Validation Error: {e.message}")
+            print(f"\n Validation Error: {e.message}")
             if e.details:
                 print(f"  Details: {json.dumps(e.details, indent=2)}")
             print()
         except KeyboardInterrupt:
-            print("\n\n✓ Interrupted. Goodbye!")
+            print("\n\n Interrupted. Goodbye!")
             break
         except Exception as e:
-            print(f"\n✗ Error: {str(e)}")
+            print(f"\n Error: {str(e)}")
             print()
 
 
