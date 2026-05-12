@@ -1,0 +1,13 @@
+{
+  "claude": {
+    "mcpServers": {
+      "fabric-workspace": {
+        "type": "stdio",
+        "command": "python",
+        "args": [
+          "C:\\full\\path\\to\\workspace_access\\mcp_server.py"
+        ]
+      }
+    }
+  }
+}

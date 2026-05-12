@@ -1,12 +1,8 @@
-# Fabric Workspace Access Management PoC
-# Python dependencies
+# Core MCP Framework
+fastmcp>=0.1.0
 
-# Core dependencies
-azure-openai>=1.0.0  # Azure OpenAI SDK (AI Foundry)
+# Azure & API Integration
+requests>=2.31.0
 pydantic>=2.0.0
+azure-identity>=1.14.0
 python-dotenv>=1.0.0
-requests>=2.31.0  # HTTP client for Fabric API calls
-
-# Azure dependencies
-azure-identity>=1.14.0  # Azure AD authentication
-azure-storage-blob>=12.17.0
