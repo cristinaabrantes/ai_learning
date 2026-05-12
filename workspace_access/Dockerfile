@@ -1,4 +1,4 @@
-# Multi-stage build for Fabric Workspace Agent
+# Multi-stage build for Fabric Workspace MCP Server
 FROM python:3.11-slim AS builder
 
 WORKDIR /build
@@ -15,6 +15,12 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
+# Install Azure CLI for authentication
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl gnupg lsb-release ca-certificates && \
+    curl -sL https://aka.ms/InstallAzureCliDeb | bash && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
 # Copy virtual environment from builder
 COPY --from=builder /opt/venv /opt/venv
 
@@ -23,7 +29,9 @@ ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
-# Copy application files
+# Copy MCP server and dependencies
+COPY mcp_server.py .
+COPY fabric_api.py .
 COPY fabric_workspace_agent.py .
 COPY config.json .
 
@@ -33,9 +41,9 @@ RUN useradd -m -u 1000 appuser && \
 
 USER appuser
 
-# Health check (optional, for Azure)
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python -c "import sys; sys.exit(0)" || exit 1
+# Health check - verify MCP server can start
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD python -c "from fastmcp import Server; print('OK')" || exit 1
 
-# Run the agent
-ENTRYPOINT ["python", "fabric_workspace_agent.py"]
+# Run the MCP server via stdio
+ENTRYPOINT ["python", "mcp_server.py"]
